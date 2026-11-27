@@ -1872,6 +1872,100 @@ const ASSESSMENTS = {
   },
 };
 
+// ── Lithuanian localisation of the three instruments ──────────────────
+//  Faithful Lithuanian renderings of AUDIT (WHO), DAST-10 and the GA-20.
+//  Scoring is identical to the English set (same scales, same band maxima),
+//  so a result is the same whatever language it was taken in.
+const SCALE_AUDIT_FREQ_LT    = [['Niekada',0],['Kartą per mėnesį ar rečiau',1],['2–4 kartus per mėnesį',2],['2–3 kartus per savaitę',3],['4 ar daugiau kartų per savaitę',4]];
+const SCALE_AUDIT_HOWMANY_LT = [['1 ar 2',0],['3 ar 4',1],['5 ar 6',2],['7–9',3],['10 ar daugiau',4]];
+const SCALE_AUDIT_FREQ2_LT   = [['Niekada',0],['Rečiau nei kartą per mėnesį',1],['Kartą per mėnesį',2],['Kas savaitę',3],['Kasdien ar beveik kasdien',4]];
+const SCALE_AUDIT_YNP_LT     = [['Ne',0],['Taip, bet ne per pastaruosius metus',2],['Taip, per pastaruosius metus',4]];
+const SCALE_YESNO_LT = [['Taip',1],['Ne',0]];
+const SCALE_NOYES_LT = [['Taip',0],['Ne',1]];   // reverse-scored (DAST Q3)
+
+const ASSESSMENTS_LT = {
+  audit: {
+    title: 'Alkoholio savipatikra',
+    intro: 'Dešimt klausimų apie jūsų gėrimą per pastaruosius metus, parengtų Pasaulio sveikatos organizacijos. Teisingų ar neteisingų atsakymų nėra — tai tik tam, kad pamatytumėte, kur esate.',
+    scale: null,
+    questions: [
+      { q:'Kaip dažnai išgeriate alkoholinio gėrimo?', s:SCALE_AUDIT_FREQ_LT },
+      { q:'Kiek standartinių alkoholio dozių išgeriate įprastą dieną, kai geriate?', s:SCALE_AUDIT_HOWMANY_LT },
+      { q:'Kaip dažnai išgeriate šešias ar daugiau dozių vienu kartu?', s:SCALE_AUDIT_FREQ2_LT },
+      { q:'Kaip dažnai per pastaruosius metus pastebėjote, kad pradėję gerti negalite sustoti?', s:SCALE_AUDIT_FREQ2_LT },
+      { q:'Kaip dažnai per pastaruosius metus dėl gėrimo nepadarėte to, ko iš jūsų įprastai tikimasi?', s:SCALE_AUDIT_FREQ2_LT },
+      { q:'Kaip dažnai per pastaruosius metus jums reikėjo išgerti ryte, kad atsigautumėte po smarkaus gėrimo?', s:SCALE_AUDIT_FREQ2_LT },
+      { q:'Kaip dažnai per pastaruosius metus jautėte kaltę ar sąžinės graužatį po gėrimo?', s:SCALE_AUDIT_FREQ2_LT },
+      { q:'Kaip dažnai per pastaruosius metus negalėjote prisiminti, kas nutiko praėjusį vakarą, nes buvote gėręs?', s:SCALE_AUDIT_FREQ2_LT },
+      { q:'Ar jūs ar kas nors kitas buvo sužeistas dėl jūsų gėrimo?', s:SCALE_AUDIT_YNP_LT },
+      { q:'Ar giminaitis, draugas, gydytojas ar kitas sveikatos priežiūros darbuotojas nerimavo dėl jūsų gėrimo arba siūlė jums gerti mažiau?', s:SCALE_AUDIT_YNP_LT },
+    ],
+    bands: [
+      { max:7,  title:'Mažesnė rizika', body:'AUDIT rodo, kad jūsų gėrimas šiuo metu yra mažesnės rizikos ribose — tačiau tai tik savipatikros priemonė, ir tik jūs galite nuspręsti, kokie iš tikrųjų yra jūsų santykiai su alkoholiu. Jei esate čia, nes kažkas atrodo ne taip, pasitikėkite tuo. Jūs geriausiai pažįstate save.' },
+      { max:14, title:'Verta atkreipti dėmesį', body:'AUDIT rodo, kad gėrimas gali veikti jūsų gyvenimą taip, kad į tai verta pažvelgti rimtai — nors savipatikros rezultatas yra ženklas, o ne visa istorija, ir tik jūs galite nuspręsti, ką tai jums reiškia. Būtent dabar pagalba padeda labiausiai, kol nepasidarė sunkiau.' },
+      { max:40, title:'Ryškūs priklausomybės požymiai', body:'AUDIT rodo ryškius požymius, kad alkoholis šiuo metu tikrai turi jums įtaką. Savipatikros priemonė negali nustatyti diagnozės, ir tik jūs galite nuspręsti, kas tiesa — tačiau būtent dėl tokių rezultatų žmonės kreipiasi pagalbos, ir sveikti būtent nuo šito įmanoma. Jums nereikia to daryti vienam.' },
+    ],
+  },
+  dast: {
+    title: 'Narkotikų savipatikra',
+    intro: 'Dešimt klausimų (taip arba ne) apie narkotikų vartojimą per pastaruosius metus (neįskaitant alkoholio), iš standartinės savipatikros priemonės. Atsakykite nuoširdžiai — tai tik jums.',
+    questions: [
+      { q:'Ar vartojote narkotikų, kurie nebuvo reikalingi dėl medicininių priežasčių?', s:SCALE_YESNO_LT },
+      { q:'Ar vartojate daugiau nei vieną narkotiką vienu metu?', s:SCALE_YESNO_LT },
+      { q:'Ar visada galite nustoti vartoti narkotikus, kai to norite?', s:SCALE_NOYES_LT },
+      { q:'Ar kada nors patyrėte atminties praradimų ar „flashbackų“ dėl narkotikų vartojimo?', s:SCALE_YESNO_LT },
+      { q:'Ar kada nors jaučiatės blogai ar kaltas dėl savo narkotikų vartojimo?', s:SCALE_YESNO_LT },
+      { q:'Ar jūsų sutuoktinis (ar tėvai) kada nors skundžiasi dėl jūsų narkotikų vartojimo?', s:SCALE_YESNO_LT },
+      { q:'Ar apleidote savo šeimą dėl narkotikų vartojimo?', s:SCALE_YESNO_LT },
+      { q:'Ar ėmėtės neteisėtos veiklos, kad gautumėte narkotikų?', s:SCALE_YESNO_LT },
+      { q:'Ar kada nors patyrėte abstinencijos simptomus (jautėtės blogai), kai nustojote vartoti narkotikus?', s:SCALE_YESNO_LT },
+      { q:'Ar turėjote sveikatos problemų dėl narkotikų vartojimo (pvz., atminties praradimą, hepatitą, traukulius, kraujavimą)?', s:SCALE_YESNO_LT },
+    ],
+    bands: [
+      { max:0,  title:'Problemų nenustatyta', body:'DAST-10 šiuo metu nerodo su narkotikais susijusių problemų. Tai tik savipatikros priemonė, ir tik jūs galite nuspręsti, kokia iš tikrųjų yra jūsų padėtis — tad jei vis tiek esate čia, tas jausmas svarbus. Toliau jo klausykitės.' },
+      { max:2,  title:'Žemas lygis', body:'DAST-10 rodo žemą su narkotikais susijusios rizikos lygį. Savipatikros rezultatas yra ženklas, o ne nuosprendis, ir tik jūs galite nuspręsti, ką jis reiškia — tačiau dabar geras metas atkreipti dėmesį, kol įpročiai neįsitvirtino.' },
+      { max:5,  title:'Vidutinis lygis', body:'DAST-10 rodo vidutinį su narkotikais susijusių problemų lygį. Jis negali nustatyti diagnozės, ir tik jūs galite nuspręsti, kas jums tiesa — tačiau pokalbis su tuo, kas supranta, dabar galėtų tikrai padėti.' },
+      { max:10, title:'Didelės ar sunkios problemos', body:'DAST-10 rodo, kad narkotikai kelia didelių problemų. Savipatikros priemonė negali nustatyti diagnozės, ir tik jūs galite nuspręsti, kas tiesa — tačiau tai ne tai, kas jūs esate, o tai, kur esate dabar, ir tai gali keistis. Kreiptis pagalbos — pirmas žingsnis.' },
+    ],
+  },
+  gaq: {
+    title: 'Lošimo savipatikra',
+    intro: 'Dvidešimt klausimų (taip arba ne), kuriuos naudoja Anoniminiai lošėjai. Būkite nuoširdūs su savimi — galvokite taip arba ne.',
+    questions: [
+      'Ar kada nors praradote laiko darbe ar mokykloje dėl lošimo?',
+      'Ar lošimas kada nors padarė jūsų namų gyvenimą nelaimingą?',
+      'Ar lošimas pakenkė jūsų reputacijai?',
+      'Ar kada nors jautėte sąžinės graužatį po lošimo?',
+      'Ar kada nors lošėte, kad gautumėte pinigų skoloms grąžinti ar kitoms finansinėms problemoms spręsti?',
+      'Ar lošimas sumažino jūsų ambicijas ar darbingumą?',
+      'Ar pralošę jautėte, kad turite kuo greičiau grįžti ir atsilošti?',
+      'Ar laimėję jautėte stiprų norą grįžti ir laimėti daugiau?',
+      'Ar dažnai lošdavote, kol neliko paskutinio pinigo?',
+      'Ar kada nors skolinotės, kad finansuotumėte lošimą?',
+      'Ar kada nors ką nors pardavėte, kad finansuotumėte lošimą?',
+      'Ar nenorėjote naudoti „lošimo pinigų“ įprastoms išlaidoms?',
+      'Ar dėl lošimo tapote abejingas savo ar savo šeimos gerovei?',
+      'Ar kada nors lošėte ilgiau, nei buvote suplanavę?',
+      'Ar kada nors lošėte, kad pabėgtumėte nuo rūpesčių, bėdų, nuobodulio ar vienatvės?',
+      'Ar kada nors įvykdėte ar svarstėte įvykdyti neteisėtą veiksmą, kad finansuotumėte lošimą?',
+      'Ar dėl lošimo jums buvo sunku užmigti?',
+      'Ar ginčai, nusivylimai ar nesėkmės sukelia jums norą lošti?',
+      'Ar kada nors turėjote norą atšvęsti sėkmę keliomis valandomis lošimo?',
+      'Ar kada nors dėl lošimo svarstėte apie savižudybę ar savęs sunaikinimą?',
+    ].map(q => ({ q, s:SCALE_YESNO_LT })),
+    bands: [
+      { max:6,  title:'Mažiau požymių', body:'Atsakėte „taip“ į mažiau nei septynis. Anoniminiai lošėjai sako, kad dauguma kompulsyvių lošėjų atsako „taip“ bent į septynis iš šių klausimų — bet tik jūs galite nuspręsti, ar esate kompulsyvus lošėjas. Mažesnis skaičius nereiškia, kad viskas gerai, ir savo padėtį geriausiai žinote jūs.' },
+      { max:20, title:'Verta rimtai apsvarstyti', body:'Atsakėte „taip“ į septynis ar daugiau. Anoniminiai lošėjai sako, kad dauguma kompulsyvių lošėjų atsako „taip“ bent į septynis — bet tik jūs galite nuspręsti, ar esate kompulsyvus lošėjas. Jei tai skamba pažįstamai, jums nereikia su tuo susidurti vienam; žmonės, buvę būtent čia, pasiruošę padėti.' },
+    ],
+  },
+};
+
+// Pick the language-appropriate instrument (Lithuanian when _lang==='lt').
+function activeAssessment(key){
+  return (_lang === 'lt' && typeof ASSESSMENTS_LT !== 'undefined' && ASSESSMENTS_LT[key])
+    ? ASSESSMENTS_LT[key] : ASSESSMENTS[key];
+}
+
 const ASSESS = {
   key: null, i: 0, score: 0,
 
@@ -1879,7 +1973,7 @@ const ASSESS = {
   open(key) {
     if(!ASSESSMENTS[key]) return;
     this.key = key; this.i = 0; this.score = 0;
-    const a = ASSESSMENTS[key];
+    const a = activeAssessment(key);
     setText('as-intro-title', a.title);
     setText('as-intro-sub',   a.intro);
     setText('as-start',       t('asStart'));
@@ -1900,7 +1994,7 @@ const ASSESS = {
   },
 
   renderQuestion() {
-    const a = ASSESSMENTS[this.key];
+    const a = activeAssessment(this.key);
     const item = a.questions[this.i];
     setText('as-progress', `${t('asQuestion')} ${this.i+1} / ${a.questions.length}`);
     setText('as-q', item.q);
@@ -1912,12 +2006,12 @@ const ASSESS = {
   answer(points) {
     this.score += points;
     this.i++;
-    if(this.i >= ASSESSMENTS[this.key].questions.length) return this.finish();
+    if(this.i >= activeAssessment(this.key).questions.length) return this.finish();
     this.renderQuestion();
   },
 
   finish() {
-    const a = ASSESSMENTS[this.key];
+    const a = activeAssessment(this.key);
     const band = a.bands.find(b => this.score <= b.max) || a.bands[a.bands.length-1];
     // Store result locally only (private), for baseline / re-take comparison.
     const rec = { key:this.key, score:this.score, band:band.title, date:new Date().toISOString().slice(0,10) };
