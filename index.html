@@ -336,7 +336,8 @@ body.hide-gear #settings-gear{display:none}
 
   <!-- 3. PANIC -->
   <div class="screen" id="s-panic">
-    <div class="audio-wrap">
+    <!-- Hidden until a real voice-note file loads (see AUDIO module). -->
+    <div class="audio-wrap" id="audio-wrap" style="display:none">
       <div class="aplay" onclick="AUDIO.toggle()" aria-label="Play or pause audio">
         <svg id="a-svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </div>
@@ -1012,7 +1013,7 @@ function renderAllText() {
   setText('btn-struggle',  t('struggle'));
   setText('btn-continue',  t('continueDay'));
   // panic
-  setText('audio-label',   t('audioLabel'));
+  setText('audio-label',   (typeof AUDIO!=='undefined' && AUDIO._dur) ? ((t('audioLabel')||'Voice note').split('·')[0].trim()+' · '+AUDIO._dur) : t('audioLabel'));
   setText('panic-msg',     t('panicMsg'));
   setText('btn-wait10',    t('wait10'));
   setText('btn-findhelp',  t('findHelp'));
@@ -1430,42 +1431,78 @@ function initAdminTrigger() {
 // ═══════════════════════════════════════════════════
 //  AUDIO
 // ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+//  AUDIO — the panic-screen voice note
+//
+//  Plays a REAL audio file. To add the recording, drop an mp3 into the site
+//  root as  voice.mp3  (or a per-language  voice-lt.mp3 / voice-en.mp3 …,
+//  which takes priority when present). Nothing else to change.
+//
+//  If no file is found, the whole player hides itself — the panic screen
+//  never shows a non-functioning player. Once a file exists it appears and
+//  plays automatically, with its real duration and progress.
+// ═══════════════════════════════════════════════════
 const AUDIO = {
-  playing: false, timer: null, pct: 0, _startT: null,
-  enterPanic() {
-    this.stop();
-    this.pct = 0;
+  el: null, playing: false, ready: false, _startT: null, _dur: '',
+  _candidates() { return ['/voice-' + _lang + '.mp3', '/voice.mp3']; },
+  init() {
+    if(this.el) return;
+    const el = new Audio();
+    el.preload = 'metadata';
+    this.el = el; this._tried = 0;
+    el.addEventListener('loadedmetadata', () => { this.ready = true; this._show(true); this._setDuration(); });
+    el.addEventListener('timeupdate', () => this._progress());
+    el.addEventListener('ended', () => { this.stop(); if(this.el) this.el.currentTime = 0; this._progress(); });
+    el.addEventListener('error', () => this._loadCandidate(this._tried + 1));
+    this._loadCandidate(0);
+  },
+  _loadCandidate(i) {
+    const c = this._candidates();
+    if(i >= c.length) { this.ready = false; this._show(false); return; }   // no file → hide player
+    this._tried = i; this.el.src = c[i]; this.el.load();
+  },
+  _show(on) { const w = document.getElementById('audio-wrap'); if(w) w.style.display = on ? '' : 'none'; },
+  _setDuration() {
+    const d = this.el.duration; if(!isFinite(d) || !d) return;
+    const mm = Math.floor(d / 60), ss = String(Math.round(d % 60)).padStart(2, '0');
+    this._dur = mm + ':' + ss;
+    const base = (t('audioLabel') || 'Voice note').split('·')[0].trim();
+    setText('audio-label', base + ' · ' + this._dur);
+  },
+  _progress() {
     const f = document.getElementById('a-fill');
-    if(f) f.style.width = '0%';
-    // Delay auto-start slightly; cancel if user navigates away
+    if(f && this.el && this.el.duration) f.style.width = (this.el.currentTime / this.el.duration * 100) + '%';
+  },
+  _icon(playing) {
+    const s = document.getElementById('a-svg');
+    if(s) s.innerHTML = playing
+      ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  },
+  enterPanic() {
+    this.init();
+    this.stop();
+    if(this.el) { this.el.currentTime = 0; this._progress(); }
     clearTimeout(this._startT);
-    this._startT = setTimeout(() => {
-      if(current === 's-panic') this.start();
-    }, 600);
+    // Auto-start shortly after entering — only if a real recording is ready.
+    this._startT = setTimeout(() => { if(current === 's-panic' && this.ready) this.start(); }, 600);
   },
   start() {
-    if(this.playing) return;
+    if(!this.el || !this.ready || this.playing) return;
+    const p = this.el.play();
+    if(p && p.catch) p.catch(() => {});   // autoplay may be blocked; the tap still works
     this.playing = true;
-    document.getElementById('a-svg').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-    document.getElementById('waveform').classList.remove('paused');
-    const fill = document.getElementById('a-fill');
-    const step = 100 / (47 * 10);
-    this.timer = setInterval(() => {
-      this.pct += step;
-      fill.style.width = Math.min(this.pct, 100) + '%';
-      if(this.pct >= 100) this.stop();
-    }, 100);
+    this._icon(true);
+    const w = document.getElementById('waveform'); if(w) w.classList.remove('paused');
   },
   stop() {
     this.playing = false;
-    clearInterval(this.timer);
+    if(this.el) this.el.pause();
     clearTimeout(this._startT);
-    const s = document.getElementById('a-svg');
-    if(s) s.innerHTML = '<path d="M8 5v14l11-7z"/>';
-    const w = document.getElementById('waveform');
-    if(w) w.classList.add('paused');
+    this._icon(false);
+    const w = document.getElementById('waveform'); if(w) w.classList.add('paused');
   },
-  toggle() { this.playing ? this.stop() : this.start(); },
+  toggle() { if(!this.ready) return; this.playing ? this.stop() : this.start(); },
 };
 
 // ═══════════════════════════════════════════════════
